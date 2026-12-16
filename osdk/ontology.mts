@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/itonami-sdk under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objMstRecord = defineObject({
   apiName: "MstRecord",
   displayName: "MST Record",
   pluralDisplayName: "MST Records",
-  description: "A Merkle Sparse Tree record stored on an AT Protocol Personal Data Server.",
+  description: "A Merkle Sparse Tree record representing versioned state in the AT Protocol Personal Data Store.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -94,11 +138,15 @@ export const objMstRecord = defineObject({
     collectionName: str(),
     recordKey: str(),
     version: int(),
-    isAnchored: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastModifiedAt: ts(),
+    isImmutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +156,7 @@ export const objIpfsBlob = defineObject({
   apiName: "IpfsBlob",
   displayName: "IPFS Blob",
   pluralDisplayName: "IPFS Blobs",
-  description: "An immutable content-addressed blob stored in IPFS.",
+  description: "An immutable content-addressed blob stored on IPFS, referenced by MST records or charter riders.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,13 +164,16 @@ export const objIpfsBlob = defineObject({
     entityId: str(),
     cid: str(),
     sizeBytes: int(),
-    mimeType: str(),
-    encryptionMode: str(),
+    encryptionScheme: str(),
     uploadedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEncrypted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,7 +183,7 @@ export const objL2Anchor = defineObject({
   apiName: "L2Anchor",
   displayName: "L2 Anchor",
   pluralDisplayName: "L2 Anchors",
-  description: "An on-chain anchor transaction on Base L2 committing a set of MST roots.",
+  description: "An on-chain Base L2 transaction that anchors an MST root or IPFS CID to the settlement layer.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -140,61 +191,16 @@ export const objL2Anchor = defineObject({
     entityId: str(),
     txHash: str(),
     blockNumber: int(),
-    mstRoot: str(),
-    gasUsed: dbl(),
+    anchoredCid: str(),
     anchoredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCharterRider = defineObject({
-  apiName: "CharterRider",
-  displayName: "Charter Rider",
-  pluralDisplayName: "Charter Riders",
-  description: "A governance rider attached to the charter for compliance gating.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    riderId: str(),
-    clauseText: str(),
-    complianceStatus: str(),
-    effectiveFrom: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPaymentFlow = defineObject({
-  apiName: "PaymentFlow",
-  displayName: "Payment Flow",
-  pluralDisplayName: "Payment Flows",
-  description: "An on-chain or off-chain payment flow managed through the pay/paymaster modules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    fromDid: str(),
-    toDid: str(),
-    amountWei: dbl(),
-    flowType: str(),
-    settledAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gasUsedWei: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,27 +210,83 @@ export const objBiometricSignal = defineObject({
   apiName: "BiometricSignal",
   displayName: "Biometric Signal",
   pluralDisplayName: "Biometric Signals",
-  description: "A biometric identity signal used for eligibility and integration checks.",
+  description: "A post-quantum biometric eligibility signal used for identity verification in the substrate.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    did: str(),
     signalType: str(),
     confidenceScore: dbl(),
-    eligibilityResult: str(),
-    capturedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEligible: bool(),
+    evaluatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkMstRecordAnchoredBy = defineLink({
-  apiName: "mstRecordAnchoredBy",
+export const objCharterRider = defineObject({
+  apiName: "CharterRider",
+  displayName: "Charter Rider",
+  pluralDisplayName: "Charter Riders",
+  description: "A governance artifact encoding a charter amendment or compliance rule within the kotoba substrate.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    riderVersion: int(),
+    complianceStatus: str(),
+    enactedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPaymentFlow = defineObject({
+  apiName: "PaymentFlow",
+  displayName: "Payment Flow",
+  pluralDisplayName: "Payment Flows",
+  description: "A settlement-layer payment transaction managed through the paymaster and pay modules.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    fromDid: str(),
+    toDid: str(),
+    amountWei: dbl(),
+    status: str(),
+    settledAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkMstRecordAnchoredByL2Anchor = defineLink({
+  apiName: "mstRecordAnchoredByL2Anchor",
   one: {
     object: objMstRecord,
     metadata: {
@@ -246,37 +308,37 @@ export const linkMstRecordAnchoredBy = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMstRecordReferencesBlob = defineLink({
-  apiName: "mstRecordReferencesBlob",
+export const linkMstRecordReferencesIpfsBlob = defineLink({
+  apiName: "mstRecordReferencesIpfsBlob",
   one: {
     object: objMstRecord,
     metadata: {
-      apiName: "referencingRecords",
-      displayName: "referencingRecords",
-      pluralDisplayName: "referencingRecords",
+      apiName: "referencedBlobs",
+      displayName: "referencedBlobs",
+      pluralDisplayName: "referencedBlobs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIpfsBlob,
     metadata: {
-      apiName: "blob",
-      displayName: "blob",
-      pluralDisplayName: "blob",
+      apiName: "referencingRecord",
+      displayName: "referencingRecord",
+      pluralDisplayName: "referencingRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCharterRiderGatesRecord = defineLink({
-  apiName: "charterRiderGatesRecord",
+export const linkCharterRiderGovernsMstRecord = defineLink({
+  apiName: "charterRiderGovernsMstRecord",
   one: {
     object: objCharterRider,
     metadata: {
-      apiName: "gatedRecords",
-      displayName: "gatedRecords",
-      pluralDisplayName: "gatedRecords",
+      apiName: "governedRecordsList",
+      displayName: "governedRecordsList",
+      pluralDisplayName: "governedRecordsList",
       visibility: "NORMAL",
     },
   },
@@ -292,82 +354,109 @@ export const linkCharterRiderGatesRecord = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPaymentFlowInitiatedBy = defineLink({
-  apiName: "paymentFlowInitiatedBy",
+export const linkBiometricSignalEligibleForPaymentFlow = defineLink({
+  apiName: "biometricSignalEligibleForPaymentFlow",
   one: {
-    object: objPaymentFlow,
+    object: objBiometricSignal,
     metadata: {
-      apiName: "initiatingSignals",
-      displayName: "initiatingSignals",
-      pluralDisplayName: "initiatingSignals",
+      apiName: "eligiblePaymentFlows",
+      displayName: "eligiblePaymentFlows",
+      pluralDisplayName: "eligiblePaymentFlows",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBiometricSignal,
+    object: objPaymentFlow,
     metadata: {
-      apiName: "flow",
-      displayName: "flow",
-      pluralDisplayName: "flow",
+      apiName: "eligibilitySignal",
+      displayName: "eligibilitySignal",
+      pluralDisplayName: "eligibilitySignal",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkL2AnchorCoversBlob = defineLink({
-  apiName: "l2AnchorCoversBlob",
+export const linkCharterRiderAuthorizesPaymentFlow = defineLink({
+  apiName: "charterRiderAuthorizesPaymentFlow",
   one: {
-    object: objL2Anchor,
+    object: objCharterRider,
     metadata: {
-      apiName: "coveredBlobs",
-      displayName: "coveredBlobs",
-      pluralDisplayName: "coveredBlobs",
+      apiName: "authorizedPaymentFlows",
+      displayName: "authorizedPaymentFlows",
+      pluralDisplayName: "authorizedPaymentFlows",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIpfsBlob,
+    object: objPaymentFlow,
     metadata: {
-      apiName: "coveringAnchor",
-      displayName: "coveringAnchor",
-      pluralDisplayName: "coveringAnchor",
+      apiName: "authorizingRider",
+      displayName: "authorizingRider",
+      pluralDisplayName: "authorizingRider",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiSubstrateToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiSubstrateGovernedRecords",
+      displayName: "itonamiSubstrateGovernedRecords",
+      pluralDisplayName: "itonamiSubstrateGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMstRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiSubstrateToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiSubstrateDomainItems",
+      displayName: "itonamiSubstrateDomainItems",
+      pluralDisplayName: "itonamiSubstrateDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMstRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionAnchorMstRecord = defineCreateObjectAction({
-  objectType: objMstRecord,
+  objectType: objL2Anchor,
   apiName: "anchor-mst-record",
   displayName: "Anchor MST Record",
-  description: "Submits the current MST root to Base L2 and links the resulting anchor.",
+  description: "Creates an L2 anchor linking an MST record root to the Base L2 settlement layer.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    did: reqStr(),
-    collectionName: reqStr(),
-    recordKey: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUploadEncryptedBlob = defineCreateObjectAction({
-  objectType: objIpfsBlob,
-  apiName: "upload-encrypted-blob",
-  displayName: "Upload Encrypted Blob",
-  description: "Encrypts and uploads a blob to IPFS with PQ or hybrid encryption.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    cid: reqStr(),
-    sizeBytes: reqInt(),
-    mimeType: reqStr(),
+    txHash: reqStr(),
+    blockNumber: reqInt(),
+    anchoredCid: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,13 +469,13 @@ export const actionEvaluateCharterCompliance = defineCreateObjectAction({
   objectType: objCharterRider,
   apiName: "evaluate-charter-compliance",
   displayName: "Evaluate Charter Compliance",
-  description: "Runs the compliance gate against a rider and updates its status.",
+  description: "Runs the charter compliance gate against a rider and updates its compliance status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    riderId: reqStr(),
-    clauseText: reqStr(),
+    riderVersion: reqInt(),
     complianceStatus: reqStr(),
+    enactedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,7 +488,7 @@ export const actionSettlePaymentFlow = defineCreateObjectAction({
   objectType: objPaymentFlow,
   apiName: "settle-payment-flow",
   displayName: "Settle Payment Flow",
-  description: "Executes the on-chain settlement for a pending payment flow.",
+  description: "Executes settlement of a payment flow through the paymaster module.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -414,17 +503,36 @@ export const actionSettlePaymentFlow = defineCreateObjectAction({
   },
 });
 
+export const actionUploadEncryptedBlob = defineCreateObjectAction({
+  objectType: objIpfsBlob,
+  apiName: "upload-encrypted-blob",
+  displayName: "Upload Encrypted Blob",
+  description: "Encrypts and uploads a blob to IPFS using post-quantum key derivation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cid: reqStr(),
+    sizeBytes: reqInt(),
+    encryptionScheme: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionVerifyBiometricEligibility = defineCreateObjectAction({
   objectType: objBiometricSignal,
   apiName: "verify-biometric-eligibility",
   displayName: "Verify Biometric Eligibility",
-  description: "Re-evaluates a biometric signal against integration eligibility rules.",
+  description: "Evaluates a biometric signal against eligibility thresholds and updates the eligibility flag.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    did: reqStr(),
     signalType: reqStr(),
     confidenceScore: reqDbl(),
-    eligibilityResult: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

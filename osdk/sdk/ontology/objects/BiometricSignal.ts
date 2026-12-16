@@ -17,29 +17,33 @@ import type {
 
 export namespace BiometricSignal {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
     | 'confidenceScore'
     | 'createdAt'
+    | 'did'
     | 'egressPermitted'
-    | 'eligibilityResult'
     | 'entityId'
+    | 'evaluatedAt'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isEligible'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'signalType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly flow: $SingleLinkAccessor<PaymentFlow>;
+    readonly eligiblePaymentFlows: PaymentFlow.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,21 +59,27 @@ export namespace BiometricSignal {
     /**
      *   property status: active
      *
+     *   display name: 'Did'
+     */
+    readonly did: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EligibilityResult'
-     */
-    readonly eligibilityResult: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EvaluatedAt'
+     */
+    readonly evaluatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,6 +92,24 @@ export namespace BiometricSignal {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsEligible'
+     */
+    readonly isEligible: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface BiometricSignal extends $ObjectTypeDefinition {
     strictProps: BiometricSignal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BiometricSignal';
-    description: 'A biometric identity signal used for eligibility and integration checks.';
+    description: 'A post-quantum biometric eligibility signal used for identity verification in the substrate.';
     displayName: 'Biometric Signal';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface BiometricSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      flow: $ObjectMetadata.Link<PaymentFlow, false>;
+      eligiblePaymentFlows: $ObjectMetadata.Link<PaymentFlow, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,9 @@ export interface BiometricSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,21 +200,27 @@ export interface BiometricSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Did'
+       */
+      did: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EligibilityResult'
-       */
-      eligibilityResult: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EvaluatedAt'
+       */
+      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +233,24 @@ export interface BiometricSignal extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsEligible'
+       */
+      isEligible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

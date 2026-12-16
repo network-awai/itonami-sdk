@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MstRecord } from './MstRecord.js';
+import type { PaymentFlow } from './PaymentFlow.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,32 @@ import type {
 
 export namespace CharterRider {
   export type PropertyKeys =
-    | 'clauseText'
+    | 'canonicalTargetId'
     | 'complianceStatus'
     | 'createdAt'
-    | 'effectiveFrom'
     | 'egressPermitted'
+    | 'enactedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'riderId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'riderVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatedRecords: MstRecord.ObjectSet;
+    readonly authorizedPaymentFlows: PaymentFlow.ObjectSet;
+    readonly governedRecordsList: MstRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClauseText'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clauseText: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +59,15 @@ export namespace CharterRider {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveFrom'
-     */
-    readonly effectiveFrom: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EnactedAt'
+     */
+    readonly enactedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +89,21 @@ export namespace CharterRider {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiderId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly riderId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RiderVersion'
+     */
+    readonly riderVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +146,7 @@ export interface CharterRider extends $ObjectTypeDefinition {
     strictProps: CharterRider.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CharterRider';
-    description: 'A governance rider attached to the charter for compliance gating.';
+    description: 'A governance artifact encoding a charter amendment or compliance rule within the kotoba substrate.';
     displayName: 'Charter Rider';
     icon: {
       type: 'blueprint';
@@ -146,13 +155,14 @@ export interface CharterRider extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedRecords: $ObjectMetadata.Link<MstRecord, true>;
+      authorizedPaymentFlows: $ObjectMetadata.Link<PaymentFlow, true>;
+      governedRecordsList: $ObjectMetadata.Link<MstRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +171,9 @@ export interface CharterRider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClauseText'
+       *   display name: 'CanonicalTargetId'
        */
-      clauseText: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +189,15 @@ export interface CharterRider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveFrom'
-       */
-      effectiveFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EnactedAt'
+       */
+      enactedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +219,21 @@ export interface CharterRider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiderId'
+       *   display name: 'RepositoryAnchorId'
        */
-      riderId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RiderVersion'
+       */
+      riderVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
