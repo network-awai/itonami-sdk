@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-itonami-sdk-v1",
+  "ontologyApiName": "networkAwaiItonamiSdk",
+  "ontologySha256": "73b4fc8df783fd8a75a6d98215a630a727d3ab801d593cb3237fc707d45786e8",
+  "ontologyMetadataSha256": "b5c8e024fb12d3cc038ff75c43661d1028c689d771423d2dedecdc365dbbbbc1",
+  "sdkTreeSha256": "62a543e072027828ad1776596bd8716d9fef4ee569735fc89845e69f2dfb3224",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "85775b131b5f0fa904354f0b99a9a40d440dd1975bb90c81c930ffdefdda8e1c"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "46196aa2f9b3ff97698cf6f5d58cd0835a50e1e394958462327ac718f88d5789"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "4e44ec4b7f808c70be2494a1e68e89bb26f3ca38483fabbe973bb98b326d6fe2"
+    },
+    {
+      "path": "sdk/ontology/actions/anchorMstRecord.ts",
+      "sha256": "1650acdf69f4cc03a73b9aa2d4e2c231e810e848ed17a31733f1c58c2798914d"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateCharterCompliance.ts",
+      "sha256": "4da0d56c1b1306018729b41f851e1b173c387f0abafeb2642112364761d31da4"
+    },
+    {
+      "path": "sdk/ontology/actions/settlePaymentFlow.ts",
+      "sha256": "5976f3a9791d2350be301d54f57389eb02b450a156240e2b8b27f4ca67650399"
+    },
+    {
+      "path": "sdk/ontology/actions/uploadEncryptedBlob.ts",
+      "sha256": "216d14fb0fb0ec0827d71263696d40f4a9406b6af478f1ada5cb45a9e197b53b"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyBiometricEligibility.ts",
+      "sha256": "8e18c3add33886aee1083d39eabbdd0e192b9040f425202f86ad5c5edabdb67b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "13c200ff3deb8761042d8fc75d2860903d3a20f5c47ec9a036fcdab53f7e1ade"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "2437768e4a661f024660d93d1d7216d99030432a58773ccf8a16999d267e2890"
+    },
+    {
+      "path": "sdk/ontology/objects/BiometricSignal.ts",
+      "sha256": "4c70cf31af81d763680165120c516949c2c87d28ad392017daecebc04fb7fb84"
+    },
+    {
+      "path": "sdk/ontology/objects/CharterRider.ts",
+      "sha256": "4e7d7dcbcb9a9f23a887f0df7e19f6936cab4f46838fecfdfe2d46cf061bc8d2"
+    },
+    {
+      "path": "sdk/ontology/objects/IpfsBlob.ts",
+      "sha256": "43d8bcf5e0846ffc20c14cfca900cb38a3a035ce1c5092c857d0cf18082d69cb"
+    },
+    {
+      "path": "sdk/ontology/objects/L2Anchor.ts",
+      "sha256": "cd666b86ee0a2db89f35eed4a5268ff03b22588c7640a2c40ed2d0ac35c3adb2"
+    },
+    {
+      "path": "sdk/ontology/objects/MstRecord.ts",
+      "sha256": "aa35bab62e9824c2ef6b4b73d1d51d9a453e93c2131199d3e4a86b10f64d814a"
+    },
+    {
+      "path": "sdk/ontology/objects/PaymentFlow.ts",
+      "sha256": "70a59efdc9728c8ad1e343e151363c9d75a9cebc3c32a0c3ef55147f16e9ecae"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

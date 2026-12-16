@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/itonami-sdk
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.itonamisubstrate.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/itonami-sdk")
+  (:iri-base "https://itonami.cloud/ns/itonami-substrate#")
+
+  (class :itonami-substrate/MstRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-substrate/DomainGovernedArtifact])
+    (:primary-key :itonami-substrate/entityId)
+    (:required [:itonami-substrate/entityId :itonami-substrate/did :itonami-substrate/collectionName :itonami-substrate/recordKey :itonami-substrate/version :itonami-substrate/isAnchored])
+    (:invariant "Every MstRecord must be anchored within 24 hours of creation or be flagged for re-anchoring.")
+    (:meaning "governance"))
+
+  (class :itonami-substrate/IpfsBlob
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-substrate/DomainGovernedArtifact])
+    (:primary-key :itonami-substrate/entityId)
+    (:required [:itonami-substrate/entityId :itonami-substrate/cid :itonami-substrate/sizeBytes :itonami-substrate/mimeType :itonami-substrate/encryptionMode :itonami-substrate/uploadedAt])
+    (:invariant "An IpfsBlob CID must match its SHA-256 hash before any L2Anchor can reference it.")
+    (:meaning "data-integrity"))
+
+  (class :itonami-substrate/L2Anchor
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-substrate/DomainGovernedArtifact])
+    (:primary-key :itonami-substrate/entityId)
+    (:required [:itonami-substrate/entityId :itonami-substrate/txHash :itonami-substrate/blockNumber :itonami-substrate/mstRoot :itonami-substrate/gasUsed :itonami-substrate/anchoredAt])
+    (:invariant "No MstRecord may be published while an active CharterRider has complianceStatus of fail.")
+    (:meaning "compliance"))
+
+  (class :itonami-substrate/CharterRider
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-substrate/DomainGovernedArtifact])
+    (:primary-key :itonami-substrate/entityId)
+    (:required [:itonami-substrate/entityId :itonami-substrate/riderId :itonami-substrate/clauseText :itonami-substrate/complianceStatus :itonami-substrate/effectiveFrom :itonami-substrate/isActive])
+    (:invariant "A PaymentFlow cannot transition to settled unless its associated BiometricSignal has eligibilityResult of eligible.")
+    (:meaning "financial"))
+
+  (class :itonami-substrate/PaymentFlow
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-substrate/DomainGovernedArtifact])
+    (:primary-key :itonami-substrate/entityId)
+    (:required [:itonami-substrate/entityId :itonami-substrate/fromDid :itonami-substrate/toDid :itonami-substrate/amountWei :itonami-substrate/flowType :itonami-substrate/settledAt])
+    (:invariant "Every BiometricSignal must be bound to exactly one DID via the did-signal module before eligibility evaluation.")
+    (:meaning "identity"))
+
+  (class :itonami-substrate/BiometricSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-substrate/DomainGovernedArtifact])
+    (:primary-key :itonami-substrate/entityId)
+    (:required [:itonami-substrate/entityId :itonami-substrate/signalType :itonami-substrate/confidenceScore :itonami-substrate/eligibilityResult :itonami-substrate/capturedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A biometric identity signal used for eligibility and integration checks."))
+
+  (relation :itonami-substrate/mstRecordAnchoredBy
+    (:from :itonami-substrate/MstRecord)
+    (:to :itonami-substrate/L2Anchor)
+    (:foreign-key :itonami-substrate/entityId))
+
+  (relation :itonami-substrate/mstRecordReferencesBlob
+    (:from :itonami-substrate/MstRecord)
+    (:to :itonami-substrate/IpfsBlob)
+    (:foreign-key :itonami-substrate/entityId))
+
+  (relation :itonami-substrate/charterRiderGatesRecord
+    (:from :itonami-substrate/CharterRider)
+    (:to :itonami-substrate/MstRecord)
+    (:foreign-key :itonami-substrate/entityId))
+
+  (relation :itonami-substrate/paymentFlowInitiatedBy
+    (:from :itonami-substrate/PaymentFlow)
+    (:to :itonami-substrate/BiometricSignal)
+    (:foreign-key :itonami-substrate/entityId))
+
+  (relation :itonami-substrate/l2AnchorCoversBlob
+    (:from :itonami-substrate/L2Anchor)
+    (:to :itonami-substrate/IpfsBlob)
+    (:foreign-key :itonami-substrate/entityId))
+
+  (action :itonami-substrate/anchor-mst-record
+    (:target :itonami-substrate/MstRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits the current MST root to Base L2 and links the resulting anchor."))
+
+  (action :itonami-substrate/upload-encrypted-blob
+    (:target :itonami-substrate/IpfsBlob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Encrypts and uploads a blob to IPFS with PQ or hybrid encryption."))
+
+  (action :itonami-substrate/evaluate-charter-compliance
+    (:target :itonami-substrate/CharterRider)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the compliance gate against a rider and updates its status."))
+
+  (action :itonami-substrate/settle-payment-flow
+    (:target :itonami-substrate/PaymentFlow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the on-chain settlement for a pending payment flow."))
+
+  (action :itonami-substrate/verify-biometric-eligibility
+    (:target :itonami-substrate/BiometricSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-evaluates a biometric signal against integration eligibility rules."))
+
+)
