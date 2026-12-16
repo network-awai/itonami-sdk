@@ -1,0 +1,15 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-node24:20261216",
+  "jobs": [
+    {
+      "id": "frozen",
+      "steps": [
+        {
+          "id": "pnpm-install-must-fail-while-the-closure-is-frozen",
+          "run": "set +e\npnpm install --store-dir \"$RUNNER_TEMP/pnpm-cold\" 2>&1 | tee install.log\nstatus=${PIPESTATUS[0]}\nset -e\nif [ \"$status\" -eq 0 ]; then\n  echo \"::error::pnpm install SUCCEEDED from a cold store.\"\n  echo \"::error::That is good news and it means this README is now wrong.\"\n  echo \"::error::Someone repaired the dependency closure. Update the Status\"\n  echo \"::error::table and the 'closure cannot be installed' section, then\"\n  echo \"::error::replace this job with a real install/typecheck/test build.\"\n  exit 1\nfi\nif ! grep -qE 'ERR_PNPM_PREPARE_PACKAGE|ERR_PNPM_MISSING_PACKAGE_NAME|ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED' install.log; then\n  echo \"::error::pnpm install failed, but not for a reason this README documents.\"\n  echo \"::error::The failure mode changed. Read install.log and update the README.\"\n  exit 1\nfi\necho \"Install failed as documented. The closure is still frozen.\""
+        }
+      ]
+    }
+  ]
+}
