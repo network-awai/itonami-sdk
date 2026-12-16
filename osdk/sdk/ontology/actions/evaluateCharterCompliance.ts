@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateCharterCompliance {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    clauseText: {
-      displayName: 'ClauseText';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     complianceStatus: {
@@ -29,17 +29,17 @@ export namespace evaluateCharterCompliance {
       nullable: false;
       type: 'timestamp';
     };
-    effectiveFrom: {
-      displayName: 'EffectiveFrom';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    enactedAt: {
+      displayName: 'EnactedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -59,17 +59,23 @@ export namespace evaluateCharterCompliance {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    riderId: {
-      displayName: 'RiderId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    riderVersion: {
+      displayName: 'RiderVersion';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,18 +92,18 @@ export namespace evaluateCharterCompliance {
   };
 
   /**
-   * Runs the compliance gate against a rider and updates its status.
+   * Runs the charter compliance gate against a rider and updates its compliance status.
    */
   export interface Params {
-    readonly clauseText: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly complianceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectiveFrom?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly enactedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -105,9 +111,11 @@ export namespace evaluateCharterCompliance {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly riderId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly riderVersion: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace evaluateCharterCompliance {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the compliance gate against a rider and updates its status.
+     * Runs the charter compliance gate against a rider and updates its compliance status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateCharterCompliance.Params,
@@ -132,29 +140,30 @@ export namespace evaluateCharterCompliance {
 }
 
 /**
- * Runs the compliance gate against a rider and updates its status.
+ * Runs the charter compliance gate against a rider and updates its compliance status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} clauseText
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} complianceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveFrom]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} enactedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} riderId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} riderVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateCharterCompliance extends ActionDefinition<evaluateCharterCompliance.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateCharterCompliance';
-    description: 'Runs the compliance gate against a rider and updates its status.';
+    description: 'Runs the charter compliance gate against a rider and updates its compliance status.';
     displayName: 'Evaluate Charter Compliance';
     modifiedEntities: {
       CharterRider: {

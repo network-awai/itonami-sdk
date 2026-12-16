@@ -17,6 +17,12 @@ export namespace settlePaymentFlow {
       nullable: false;
       type: 'double';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,12 +47,6 @@ export namespace settlePaymentFlow {
       nullable: false;
       type: 'string';
     };
-    flowType: {
-      displayName: 'FlowType';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     fromDid: {
       displayName: 'FromDid';
       multiplicity: false;
@@ -59,11 +59,29 @@ export namespace settlePaymentFlow {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     settledAt: {
       displayName: 'SettledAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     toDid: {
       displayName: 'ToDid';
@@ -86,10 +104,12 @@ export namespace settlePaymentFlow {
   };
 
   /**
-   * Executes the on-chain settlement for a pending payment flow.
+   * Executes settlement of a payment flow through the paymaster module.
    */
   export interface Params {
     readonly amountWei: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,13 +119,17 @@ export namespace settlePaymentFlow {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly flowType?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly fromDid: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly toDid: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace settlePaymentFlow {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes the on-chain settlement for a pending payment flow.
+     * Executes settlement of a payment flow through the paymaster module.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settlePaymentFlow.Params,
@@ -132,21 +156,24 @@ export namespace settlePaymentFlow {
 }
 
 /**
- * Executes the on-chain settlement for a pending payment flow.
+ * Executes settlement of a payment flow through the paymaster module.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} amountWei
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [flowType]
  * @param {ActionParam.PrimitiveType<"string">} fromDid
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [settledAt]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"string">} toDid
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace settlePaymentFlow {
 export interface settlePaymentFlow extends ActionDefinition<settlePaymentFlow.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settlePaymentFlow';
-    description: 'Executes the on-chain settlement for a pending payment flow.';
+    description: 'Executes settlement of a payment flow through the paymaster module.';
     displayName: 'Settle Payment Flow';
     modifiedEntities: {
       PaymentFlow: {

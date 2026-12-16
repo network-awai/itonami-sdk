@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyBiometricEligibility {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     confidenceScore: {
       displayName: 'ConfidenceScore';
@@ -29,23 +29,29 @@ export namespace verifyBiometricEligibility {
       nullable: false;
       type: 'timestamp';
     };
+    did: {
+      displayName: 'Did';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    eligibilityResult: {
-      displayName: 'EligibilityResult';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    evaluatedAt: {
+      displayName: 'EvaluatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -57,6 +63,24 @@ export namespace verifyBiometricEligibility {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isEligible: {
+      displayName: 'IsEligible';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     signalType: {
@@ -80,24 +104,32 @@ export namespace verifyBiometricEligibility {
   };
 
   /**
-   * Re-evaluates a biometric signal against integration eligibility rules.
+   * Evaluates a biometric signal against eligibility thresholds and updates the eligibility flag.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly did: ActionParam.PrimitiveType<'string'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly eligibilityResult: ActionParam.PrimitiveType<'string'>;
-
     readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly isEligible?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly signalType: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +141,7 @@ export namespace verifyBiometricEligibility {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-evaluates a biometric signal against integration eligibility rules.
+     * Evaluates a biometric signal against eligibility thresholds and updates the eligibility flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyBiometricEligibility.Params,
@@ -124,20 +156,24 @@ export namespace verifyBiometricEligibility {
 }
 
 /**
- * Re-evaluates a biometric signal against integration eligibility rules.
+ * Evaluates a biometric signal against eligibility thresholds and updates the eligibility flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} confidenceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} did
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} eligibilityResult
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEligible]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} signalType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +181,7 @@ export namespace verifyBiometricEligibility {
 export interface verifyBiometricEligibility extends ActionDefinition<verifyBiometricEligibility.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyBiometricEligibility';
-    description: 'Re-evaluates a biometric signal against integration eligibility rules.';
+    description: 'Evaluates a biometric signal against eligibility thresholds and updates the eligibility flag.';
     displayName: 'Verify Biometric Eligibility';
     modifiedEntities: {
       BiometricSignal: {

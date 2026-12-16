@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { L2Anchor } from './L2Anchor.js';
 import type { IpfsBlob } from './IpfsBlob.js';
 import type { CharterRider } from './CharterRider.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +21,7 @@ import type {
 
 export namespace MstRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'collectionName'
     | 'createdAt'
     | 'did'
@@ -26,19 +29,30 @@ export namespace MstRecord {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAnchored'
+    | 'isImmutable'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
     | 'recordKey'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'version';
 
   export interface Links {
     readonly anchoredRecords: L2Anchor.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly governingRider: $SingleLinkAccessor<CharterRider>;
-    readonly referencingRecords: IpfsBlob.ObjectSet;
+    readonly referencedBlobs: IpfsBlob.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,15 +98,33 @@ export namespace MstRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsAnchored'
+     *   display name: 'IsImmutable'
      */
-    readonly isAnchored: $PropType['boolean'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastModifiedAt'
+     */
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RecordKey'
      */
     readonly recordKey: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +173,7 @@ export interface MstRecord extends $ObjectTypeDefinition {
     strictProps: MstRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MstRecord';
-    description: 'A Merkle Sparse Tree record stored on an AT Protocol Personal Data Server.';
+    description: 'A Merkle Sparse Tree record representing versioned state in the AT Protocol Personal Data Store.';
     displayName: 'MST Record';
     icon: {
       type: 'blueprint';
@@ -150,20 +182,28 @@ export interface MstRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       anchoredRecords: $ObjectMetadata.Link<L2Anchor, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       governingRider: $ObjectMetadata.Link<CharterRider, false>;
-      referencingRecords: $ObjectMetadata.Link<IpfsBlob, true>;
+      referencedBlobs: $ObjectMetadata.Link<IpfsBlob, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +249,33 @@ export interface MstRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAnchored'
+       *   display name: 'IsImmutable'
        */
-      isAnchored: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastModifiedAt'
+       */
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RecordKey'
        */
       recordKey: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

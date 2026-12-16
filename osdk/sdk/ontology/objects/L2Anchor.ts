@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MstRecord } from './MstRecord.js';
-import type { IpfsBlob } from './IpfsBlob.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,23 @@ import type {
 export namespace L2Anchor {
   export type PropertyKeys =
     | 'anchoredAt'
+    | 'anchoredCid'
     | 'blockNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gasUsed'
+    | 'gasUsedWei'
     | 'governanceStatus'
-    | 'mstRoot'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'txHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly anchor: $SingleLinkAccessor<MstRecord>;
-    readonly coveredBlobs: IpfsBlob.ObjectSet;
   }
 
   export interface Props {
@@ -46,9 +47,21 @@ export namespace L2Anchor {
     /**
      *   property status: active
      *
+     *   display name: 'AnchoredCid'
+     */
+    readonly anchoredCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'BlockNumber'
      */
     readonly blockNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +89,9 @@ export namespace L2Anchor {
     /**
      *   property status: active
      *
-     *   display name: 'GasUsed'
+     *   display name: 'GasUsedWei'
      */
-    readonly gasUsed: $PropType['double'] | undefined;
+    readonly gasUsedWei: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -88,9 +101,15 @@ export namespace L2Anchor {
     /**
      *   property status: active
      *
-     *   display name: 'MstRoot'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly mstRoot: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface L2Anchor extends $ObjectTypeDefinition {
     strictProps: L2Anchor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'L2Anchor';
-    description: 'An on-chain anchor transaction on Base L2 committing a set of MST roots.';
+    description: 'An on-chain Base L2 transaction that anchors an MST root or IPFS CID to the settlement layer.';
     displayName: 'L2 Anchor';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface L2Anchor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       anchor: $ObjectMetadata.Link<MstRecord, false>;
-      coveredBlobs: $ObjectMetadata.Link<IpfsBlob, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +188,21 @@ export interface L2Anchor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AnchoredCid'
+       */
+      anchoredCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'BlockNumber'
        */
       blockNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +230,9 @@ export interface L2Anchor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GasUsed'
+       *   display name: 'GasUsedWei'
        */
-      gasUsed: $PropertyDef<'double', 'nullable', 'single'>;
+      gasUsedWei: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,9 +242,15 @@ export interface L2Anchor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MstRoot'
+       *   display name: 'OntologyVerificationState'
        */
-      mstRoot: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

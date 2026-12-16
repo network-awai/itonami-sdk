@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace anchorMstRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    collectionName: {
-      displayName: 'CollectionName';
+    anchoredAt: {
+      displayName: 'AnchoredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    anchoredCid: {
+      displayName: 'AnchoredCid';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    blockNumber: {
+      displayName: 'BlockNumber';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,12 +40,6 @@ export namespace anchorMstRecord {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    did: {
-      displayName: 'Did';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,20 +59,32 @@ export namespace anchorMstRecord {
       nullable: false;
       type: 'string';
     };
+    gasUsedWei: {
+      displayName: 'GasUsedWei';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isAnchored: {
-      displayName: 'IsAnchored';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    recordKey: {
-      displayName: 'RecordKey';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    txHash: {
+      displayName: 'TxHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,23 +101,21 @@ export namespace anchorMstRecord {
       nullable: false;
       type: 'string';
     };
-    version: {
-      displayName: 'Version';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Submits the current MST root to Base L2 and links the resulting anchor.
+   * Creates an L2 anchor linking an MST record root to the Base L2 settlement layer.
    */
   export interface Params {
-    readonly collectionName: ActionParam.PrimitiveType<'string'>;
+    readonly anchoredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly anchoredCid: ActionParam.PrimitiveType<'string'>;
+
+    readonly blockNumber: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly did: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +123,25 @@ export namespace anchorMstRecord {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly gasUsedWei?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAnchored?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordKey: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly txHash: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly version?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submits the current MST root to Base L2 and links the resulting anchor.
+     * Creates an L2 anchor linking an MST record root to the Base L2 settlement layer.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: anchorMstRecord.Params,
@@ -132,32 +156,35 @@ export namespace anchorMstRecord {
 }
 
 /**
- * Submits the current MST root to Base L2 and links the resulting anchor.
+ * Creates an L2 anchor linking an MST record root to the Base L2 settlement layer.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} collectionName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [anchoredAt]
+ * @param {ActionParam.PrimitiveType<"string">} anchoredCid
+ * @param {ActionParam.PrimitiveType<"integer">} blockNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} did
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"double">} [gasUsedWei]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAnchored]
- * @param {ActionParam.PrimitiveType<"string">} recordKey
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} txHash
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [version]
  */
 export interface anchorMstRecord extends ActionDefinition<anchorMstRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'anchorMstRecord';
-    description: 'Submits the current MST root to Base L2 and links the resulting anchor.';
+    description: 'Creates an L2 anchor linking an MST record root to the Base L2 settlement layer.';
     displayName: 'Anchor MST Record';
     modifiedEntities: {
-      MstRecord: {
+      L2Anchor: {
         created: true;
         modified: false;
       };

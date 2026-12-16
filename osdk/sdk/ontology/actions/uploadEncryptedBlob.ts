@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace uploadEncryptedBlob {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     cid: {
       displayName: 'Cid';
       multiplicity: false;
@@ -29,10 +35,10 @@ export namespace uploadEncryptedBlob {
       nullable: false;
       type: 'boolean';
     };
-    encryptionMode: {
-      displayName: 'EncryptionMode';
+    encryptionScheme: {
+      displayName: 'EncryptionScheme';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     entityId: {
@@ -53,10 +59,22 @@ export namespace uploadEncryptedBlob {
       nullable: false;
       type: 'string';
     };
-    mimeType: {
-      displayName: 'MimeType';
+    isEncrypted: {
+      displayName: 'IsEncrypted';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sizeBytes: {
@@ -86,16 +104,18 @@ export namespace uploadEncryptedBlob {
   };
 
   /**
-   * Encrypts and uploads a blob to IPFS with PQ or hybrid encryption.
+   * Encrypts and uploads a blob to IPFS using post-quantum key derivation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly cid: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly encryptionMode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly encryptionScheme: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -103,7 +123,11 @@ export namespace uploadEncryptedBlob {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mimeType: ActionParam.PrimitiveType<'string'>;
+    readonly isEncrypted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sizeBytes: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +141,7 @@ export namespace uploadEncryptedBlob {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Encrypts and uploads a blob to IPFS with PQ or hybrid encryption.
+     * Encrypts and uploads a blob to IPFS using post-quantum key derivation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: uploadEncryptedBlob.Params,
@@ -132,20 +156,23 @@ export namespace uploadEncryptedBlob {
 }
 
 /**
- * Encrypts and uploads a blob to IPFS with PQ or hybrid encryption.
+ * Encrypts and uploads a blob to IPFS using post-quantum key derivation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} cid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [encryptionMode]
+ * @param {ActionParam.PrimitiveType<"string">} encryptionScheme
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} mimeType
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEncrypted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} sizeBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [uploadedAt]
@@ -154,7 +181,7 @@ export namespace uploadEncryptedBlob {
 export interface uploadEncryptedBlob extends ActionDefinition<uploadEncryptedBlob.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'uploadEncryptedBlob';
-    description: 'Encrypts and uploads a blob to IPFS with PQ or hybrid encryption.';
+    description: 'Encrypts and uploads a blob to IPFS using post-quantum key derivation.';
     displayName: 'Upload Encrypted Blob';
     modifiedEntities: {
       IpfsBlob: {

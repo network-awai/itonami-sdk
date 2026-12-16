@@ -2,22 +2,49 @@
   "actionTypes": {
     "anchor-mst-record": {
       "apiName": "anchor-mst-record",
-      "description": "Submits the current MST root to Base L2 and links the resulting anchor.",
+      "description": "Creates an L2 anchor linking an MST record root to the Base L2 settlement layer.",
       "displayName": "Anchor MST Record",
       "operations": [
         {
-          "objectTypeApiName": "MstRecord",
+          "objectTypeApiName": "L2Anchor",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "collectionName": {
+        "anchoredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AnchoredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "anchoredCid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CollectionName",
+          "displayName": "AnchoredCid",
           "required": true,
+          "typeClasses": []
+        },
+        "blockNumber": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BlockNumber",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -26,15 +53,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "did": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Did",
           "required": true,
           "typeClasses": []
         },
@@ -83,6 +101,15 @@
             }
           }
         },
+        "gasUsedWei": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "GasUsedWei",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,21 +145,30 @@
             }
           }
         },
-        "isAnchored": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAnchored",
-          "required": false,
-          "typeClasses": []
-        },
-        "recordKey": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecordKey",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "txHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TxHash",
           "required": true,
           "typeClasses": []
         },
@@ -153,15 +189,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "version": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Version",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.anchor-mst-record",
@@ -169,7 +196,7 @@
     },
     "evaluate-charter-compliance": {
       "apiName": "evaluate-charter-compliance",
-      "description": "Runs the compliance gate against a rider and updates its status.",
+      "description": "Runs the charter compliance gate against a rider and updates its compliance status.",
       "displayName": "Evaluate Charter Compliance",
       "operations": [
         {
@@ -178,13 +205,13 @@
         }
       ],
       "parameters": {
-        "clauseText": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClauseText",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "complianceStatus": {
@@ -205,21 +232,21 @@
           "required": true,
           "typeClasses": []
         },
-        "effectiveFrom": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EffectiveFrom",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "enactedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EnactedAt",
           "required": true,
           "typeClasses": []
         },
@@ -294,21 +321,30 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "riderId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RiderId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "riderVersion": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RiderVersion",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +372,7 @@
     },
     "settle-payment-flow": {
       "apiName": "settle-payment-flow",
-      "description": "Executes the on-chain settlement for a pending payment flow.",
+      "description": "Executes settlement of a payment flow through the paymaster module.",
       "displayName": "Settle Payment Flow",
       "operations": [
         {
@@ -352,6 +388,15 @@
           "description": "",
           "displayName": "AmountWei",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -407,15 +452,6 @@
               }
             }
           }
-        },
-        "flowType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FlowType",
-          "required": false,
-          "typeClasses": []
         },
         "fromDid": {
           "dataType": {
@@ -461,12 +497,39 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "settledAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "SettledAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +566,7 @@
     },
     "upload-encrypted-blob": {
       "apiName": "upload-encrypted-blob",
-      "description": "Encrypts and uploads a blob to IPFS with PQ or hybrid encryption.",
+      "description": "Encrypts and uploads a blob to IPFS using post-quantum key derivation.",
       "displayName": "Upload Encrypted Blob",
       "operations": [
         {
@@ -512,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "cid": {
           "dataType": {
             "type": "string"
@@ -539,13 +611,13 @@
           "required": true,
           "typeClasses": []
         },
-        "encryptionMode": {
+        "encryptionScheme": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EncryptionMode",
-          "required": false,
+          "displayName": "EncryptionScheme",
+          "required": true,
           "typeClasses": []
         },
         "entityId": {
@@ -619,13 +691,31 @@
             }
           }
         },
-        "mimeType": {
+        "isEncrypted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEncrypted",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MimeType",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sizeBytes": {
@@ -670,7 +760,7 @@
     },
     "verify-biometric-eligibility": {
       "apiName": "verify-biometric-eligibility",
-      "description": "Re-evaluates a biometric signal against integration eligibility rules.",
+      "description": "Evaluates a biometric signal against eligibility thresholds and updates the eligibility flag.",
       "displayName": "Verify Biometric Eligibility",
       "operations": [
         {
@@ -679,12 +769,12 @@
         }
       ],
       "parameters": {
-        "capturedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CapturedAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -706,21 +796,21 @@
           "required": true,
           "typeClasses": []
         },
+        "did": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Did",
+          "required": true,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "eligibilityResult": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EligibilityResult",
           "required": true,
           "typeClasses": []
         },
@@ -731,6 +821,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "evaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluatedAt",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -795,6 +894,33 @@
             }
           }
         },
+        "isEligible": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEligible",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "signalType": {
           "dataType": {
             "type": "string"
@@ -829,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/itonami-sdk under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BiometricSignal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,11 +1066,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "flow",
-          "cardinality": "ONE",
-          "displayName": "flow",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PaymentFlow.payment-flow-initiated-by.BiometricSignal",
+          "apiName": "eligiblePaymentFlows",
+          "cardinality": "MANY",
+          "displayName": "eligiblePaymentFlows",
+          "linkTypeRid": "ri.BiometricSignal.biometric-signal-eligible-for-payment-flow.PaymentFlow",
           "objectTypeApiName": "PaymentFlow",
           "status": "ACTIVE"
         }
@@ -961,7 +1078,7 @@
         "aliases": [],
         "apiName": "BiometricSignal",
         "datasources": [],
-        "description": "A biometric identity signal used for eligibility and integration checks.",
+        "description": "A post-quantum biometric eligibility signal used for identity verification in the substrate.",
         "displayName": "Biometric Signal",
         "icon": {
           "color": "#2D72D2",
@@ -971,12 +1088,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capturedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CapturedAt",
-            "rid": "ri.BiometricSignal.capturedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BiometricSignal.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1007,6 +1124,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "did": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Did",
+            "rid": "ri.BiometricSignal.did",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
@@ -1019,24 +1148,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eligibilityResult": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EligibilityResult",
-            "rid": "ri.BiometricSignal.eligibilityResult",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "EntityId",
             "rid": "ri.BiometricSignal.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evaluatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EvaluatedAt",
+            "rid": "ri.BiometricSignal.evaluatedAt",
             "status": {
               "type": "active"
             },
@@ -1061,6 +1190,42 @@
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.BiometricSignal.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isEligible": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsEligible",
+            "rid": "ri.BiometricSignal.isEligible",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BiometricSignal.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BiometricSignal.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1113,7 +1278,7 @@
     "CharterRider": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1122,11 +1287,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "gatedRecords",
+          "apiName": "governedRecordsList",
           "cardinality": "MANY",
-          "displayName": "gatedRecords",
-          "linkTypeRid": "ri.CharterRider.charter-rider-gates-record.MstRecord",
+          "displayName": "governedRecordsList",
+          "linkTypeRid": "ri.CharterRider.charter-rider-governs-mst-record.MstRecord",
           "objectTypeApiName": "MstRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "authorizedPaymentFlows",
+          "cardinality": "MANY",
+          "displayName": "authorizedPaymentFlows",
+          "linkTypeRid": "ri.CharterRider.charter-rider-authorizes-payment-flow.PaymentFlow",
+          "objectTypeApiName": "PaymentFlow",
           "status": "ACTIVE"
         }
       ],
@@ -1134,7 +1307,7 @@
         "aliases": [],
         "apiName": "CharterRider",
         "datasources": [],
-        "description": "A governance rider attached to the charter for compliance gating.",
+        "description": "A governance artifact encoding a charter amendment or compliance rule within the kotoba substrate.",
         "displayName": "Charter Rider",
         "icon": {
           "color": "#2D72D2",
@@ -1144,12 +1317,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "clauseText": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClauseText",
-            "rid": "ri.CharterRider.clauseText",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CharterRider.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1180,24 +1353,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectiveFrom": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EffectiveFrom",
-            "rid": "ri.CharterRider.effectiveFrom",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CharterRider.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enactedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EnactedAt",
+            "rid": "ri.CharterRider.enactedAt",
             "status": {
               "type": "active"
             },
@@ -1240,24 +1413,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.CharterRider.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CharterRider.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "riderId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RiderId",
-            "rid": "ri.CharterRider.riderId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CharterRider.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "riderVersion": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RiderVersion",
+            "rid": "ri.CharterRider.riderVersion",
             "status": {
               "type": "active"
             },
@@ -1298,7 +1483,7 @@
     "IpfsBlob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1307,21 +1492,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "blob",
+          "apiName": "referencingRecord",
           "cardinality": "ONE",
-          "displayName": "blob",
+          "displayName": "referencingRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MstRecord.mst-record-references-blob.IpfsBlob",
+          "linkTypeRid": "ri.MstRecord.mst-record-references-ipfs-blob.IpfsBlob",
           "objectTypeApiName": "MstRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "coveringAnchor",
-          "cardinality": "ONE",
-          "displayName": "coveringAnchor",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.L2Anchor.l2-anchor-covers-blob.IpfsBlob",
-          "objectTypeApiName": "L2Anchor",
           "status": "ACTIVE"
         }
       ],
@@ -1329,7 +1505,7 @@
         "aliases": [],
         "apiName": "IpfsBlob",
         "datasources": [],
-        "description": "An immutable content-addressed blob stored in IPFS.",
+        "description": "An immutable content-addressed blob stored on IPFS, referenced by MST records or charter riders.",
         "displayName": "IPFS Blob",
         "icon": {
           "color": "#2D72D2",
@@ -1339,6 +1515,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IpfsBlob.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "cid": {
             "dataType": {
               "type": "string"
@@ -1375,12 +1563,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "encryptionMode": {
+          "encryptionScheme": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EncryptionMode",
-            "rid": "ri.IpfsBlob.encryptionMode",
+            "displayName": "EncryptionScheme",
+            "rid": "ri.IpfsBlob.encryptionScheme",
             "status": {
               "type": "active"
             },
@@ -1423,12 +1611,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mimeType": {
+          "isEncrypted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsEncrypted",
+            "rid": "ri.IpfsBlob.isEncrypted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MimeType",
-            "rid": "ri.IpfsBlob.mimeType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IpfsBlob.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IpfsBlob.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1493,7 +1705,7 @@
     "L2Anchor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1506,16 +1718,8 @@
           "cardinality": "ONE",
           "displayName": "anchor",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MstRecord.mst-record-anchored-by.L2Anchor",
+          "linkTypeRid": "ri.MstRecord.mst-record-anchored-by-l2-anchor.L2Anchor",
           "objectTypeApiName": "MstRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "coveredBlobs",
-          "cardinality": "MANY",
-          "displayName": "coveredBlobs",
-          "linkTypeRid": "ri.L2Anchor.l2-anchor-covers-blob.IpfsBlob",
-          "objectTypeApiName": "IpfsBlob",
           "status": "ACTIVE"
         }
       ],
@@ -1523,7 +1727,7 @@
         "aliases": [],
         "apiName": "L2Anchor",
         "datasources": [],
-        "description": "An on-chain anchor transaction on Base L2 committing a set of MST roots.",
+        "description": "An on-chain Base L2 transaction that anchors an MST root or IPFS CID to the settlement layer.",
         "displayName": "L2 Anchor",
         "icon": {
           "color": "#2D72D2",
@@ -1545,12 +1749,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "anchoredCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AnchoredCid",
+            "rid": "ri.L2Anchor.anchoredCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "blockNumber": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "BlockNumber",
             "rid": "ri.L2Anchor.blockNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.L2Anchor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1605,12 +1833,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gasUsed": {
+          "gasUsedWei": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "GasUsed",
-            "rid": "ri.L2Anchor.gasUsed",
+            "displayName": "GasUsedWei",
+            "rid": "ri.L2Anchor.gasUsedWei",
             "status": {
               "type": "active"
             },
@@ -1629,12 +1857,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mstRoot": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MstRoot",
-            "rid": "ri.L2Anchor.mstRoot",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.L2Anchor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.L2Anchor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1687,7 +1927,7 @@
     "MstRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1699,15 +1939,15 @@
           "apiName": "anchoredRecords",
           "cardinality": "MANY",
           "displayName": "anchoredRecords",
-          "linkTypeRid": "ri.MstRecord.mst-record-anchored-by.L2Anchor",
+          "linkTypeRid": "ri.MstRecord.mst-record-anchored-by-l2-anchor.L2Anchor",
           "objectTypeApiName": "L2Anchor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencingRecords",
+          "apiName": "referencedBlobs",
           "cardinality": "MANY",
-          "displayName": "referencingRecords",
-          "linkTypeRid": "ri.MstRecord.mst-record-references-blob.IpfsBlob",
+          "displayName": "referencedBlobs",
+          "linkTypeRid": "ri.MstRecord.mst-record-references-ipfs-blob.IpfsBlob",
           "objectTypeApiName": "IpfsBlob",
           "status": "ACTIVE"
         },
@@ -1716,8 +1956,26 @@
           "cardinality": "ONE",
           "displayName": "governingRider",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CharterRider.charter-rider-gates-record.MstRecord",
+          "linkTypeRid": "ri.CharterRider.charter-rider-governs-mst-record.MstRecord",
           "objectTypeApiName": "CharterRider",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-substrate-to-repository-anchor.MstRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-substrate-to-canonical-parent.MstRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1725,7 +1983,7 @@
         "aliases": [],
         "apiName": "MstRecord",
         "datasources": [],
-        "description": "A Merkle Sparse Tree record stored on an AT Protocol Personal Data Server.",
+        "description": "A Merkle Sparse Tree record representing versioned state in the AT Protocol Personal Data Store.",
         "displayName": "MST Record",
         "icon": {
           "color": "#2D72D2",
@@ -1735,6 +1993,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MstRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "collectionName": {
             "dataType": {
               "type": "string"
@@ -1819,12 +2089,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAnchored": {
+          "isImmutable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAnchored",
-            "rid": "ri.MstRecord.isAnchored",
+            "displayName": "IsImmutable",
+            "rid": "ri.MstRecord.isImmutable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastModifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModifiedAt",
+            "rid": "ri.MstRecord.lastModifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MstRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1837,6 +2131,18 @@
             },
             "displayName": "RecordKey",
             "rid": "ri.MstRecord.recordKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MstRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1889,7 +2195,7 @@
     "PaymentFlow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1898,11 +2204,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "initiatingSignals",
-          "cardinality": "MANY",
-          "displayName": "initiatingSignals",
-          "linkTypeRid": "ri.PaymentFlow.payment-flow-initiated-by.BiometricSignal",
+          "apiName": "eligibilitySignal",
+          "cardinality": "ONE",
+          "displayName": "eligibilitySignal",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BiometricSignal.biometric-signal-eligible-for-payment-flow.PaymentFlow",
           "objectTypeApiName": "BiometricSignal",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "authorizingRider",
+          "cardinality": "ONE",
+          "displayName": "authorizingRider",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CharterRider.charter-rider-authorizes-payment-flow.PaymentFlow",
+          "objectTypeApiName": "CharterRider",
           "status": "ACTIVE"
         }
       ],
@@ -1910,7 +2226,7 @@
         "aliases": [],
         "apiName": "PaymentFlow",
         "datasources": [],
-        "description": "An on-chain or off-chain payment flow managed through the pay/paymaster modules.",
+        "description": "A settlement-layer payment transaction managed through the paymaster and pay modules.",
         "displayName": "Payment Flow",
         "icon": {
           "color": "#2D72D2",
@@ -1926,6 +2242,18 @@
             },
             "displayName": "AmountWei",
             "rid": "ri.PaymentFlow.amountWei",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentFlow.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1980,18 +2308,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "flowType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FlowType",
-            "rid": "ri.PaymentFlow.flowType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "fromDid": {
             "dataType": {
               "type": "string"
@@ -2016,12 +2332,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentFlow.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentFlow.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "settledAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "SettledAt",
             "rid": "ri.PaymentFlow.settledAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.PaymentFlow.status",
             "status": {
               "type": "active"
             },
@@ -2070,54 +2422,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiSubstrateGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiSubstrateGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-substrate-to-repository-anchor.MstRecord",
+          "objectTypeApiName": "MstRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiSubstrateDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiSubstrateDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-substrate-to-canonical-parent.MstRecord",
+          "objectTypeApiName": "MstRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiItonamiSdk",
-    "description": "Ontology for the kotoba substrate SDK covering AT Protocol MST records, IPFS blobs, Base L2 anchors, and governance flows.",
+    "description": "Governed ontology for the kotoba substrate SDK covering AT Protocol MST records, IPFS blobs, L2 anchors, biometric signals, charter compliance, and payment flows.",
     "displayName": "Itonami Substrate Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-itonami-sdk-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

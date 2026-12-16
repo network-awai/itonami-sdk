@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MstRecord } from './MstRecord.js';
-import type { L2Anchor } from './L2Anchor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace IpfsBlob {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'cid'
     | 'createdAt'
     | 'egressPermitted'
-    | 'encryptionMode'
+    | 'encryptionScheme'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'mimeType'
+    | 'isEncrypted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sizeBytes'
     | 'updatedAt'
     | 'uploadedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly blob: $SingleLinkAccessor<MstRecord>;
-    readonly coveringAnchor: $SingleLinkAccessor<L2Anchor>;
+    readonly referencingRecord: $SingleLinkAccessor<MstRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +65,9 @@ export namespace IpfsBlob {
     /**
      *   property status: active
      *
-     *   display name: 'EncryptionMode'
+     *   display name: 'EncryptionScheme'
      */
-    readonly encryptionMode: $PropType['string'] | undefined;
+    readonly encryptionScheme: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +89,21 @@ export namespace IpfsBlob {
     /**
      *   property status: active
      *
-     *   display name: 'MimeType'
+     *   display name: 'IsEncrypted'
      */
-    readonly mimeType: $PropType['string'] | undefined;
+    readonly isEncrypted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface IpfsBlob extends $ObjectTypeDefinition {
     strictProps: IpfsBlob.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IpfsBlob';
-    description: 'An immutable content-addressed blob stored in IPFS.';
+    description: 'An immutable content-addressed blob stored on IPFS, referenced by MST records or charter riders.';
     displayName: 'IPFS Blob';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface IpfsBlob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blob: $ObjectMetadata.Link<MstRecord, false>;
-      coveringAnchor: $ObjectMetadata.Link<L2Anchor, false>;
+      referencingRecord: $ObjectMetadata.Link<MstRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +206,9 @@ export interface IpfsBlob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EncryptionMode'
+       *   display name: 'EncryptionScheme'
        */
-      encryptionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      encryptionScheme: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +230,21 @@ export interface IpfsBlob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MimeType'
+       *   display name: 'IsEncrypted'
        */
-      mimeType: $PropertyDef<'string', 'nullable', 'single'>;
+      isEncrypted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
