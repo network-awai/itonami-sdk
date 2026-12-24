@@ -100,7 +100,9 @@ export interface EncryptedReadOpts {
      * keys by scanning each declared sender's PDS for keyWrap records whose
      * `recipient` field matches `selfDid`. Default: [selfDid] — covers the
      * wrapToSelf-only flow (journal records). For DM-style flows the
-     * caller passes the set of known counterparties.
+     * caller passes the set of known counterparties. No other PDS is read: a
+     * keyWrap that names a different sender, or an envelope in another
+     * repository, is reported in `failed` and not fetched.
      */
     fromSenders?: string[];
 }

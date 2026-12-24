@@ -51,3 +51,26 @@ jobs:
             exit 1
           fi
           echo "Install failed as documented. The closure is still frozen."
+
+  # The git dependencies cannot be installed (see above), but these tests mock
+  # the shims that point at them, so registry packages are enough (AWAI-4182).
+  fail-closed:
+    name: what the SDK refuses to send
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the registry packages the tests load
+        run: |
+          mkdir "$RUNNER_TEMP/env"
+          npm install --prefix "$RUNNER_TEMP/env" --ignore-scripts --no-audit --no-fund \
+            vitest@4.1.8 typescript@5.9.3 viem@2.52.2 @atproto/api@0.13.0 @noble/hashes@1.8.0 @types/node@25.9.2
+          ln -s "$RUNNER_TEMP/env/node_modules" node_modules
+      - run: npx vitest run test/fail-closed.test.ts
+      - name: The bundled dist is what the sources build
+        run: |
+          npx tsc --noCheck --outDir "$RUNNER_TEMP/dist"
+          diff -r dist "$RUNNER_TEMP/dist"
