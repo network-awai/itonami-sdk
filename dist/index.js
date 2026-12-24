@@ -60,13 +60,13 @@ export class Etzhayyim {
         return agent;
     }
     async write(opts) {
+        if (opts.blobs && opts.blobs.size > 0 && !this.config.ipfsApiUrl) {
+            throw new Error("[itonami-sdk] write(): blobs supplied but ipfsApiUrl not configured");
+        }
         const agent = await this.pds();
         const recordBody = { ...opts.record };
         const blobCids = {};
-        if (opts.blobs && opts.blobs.size > 0) {
-            if (!this.config.ipfsApiUrl) {
-                throw new Error("[itonami-sdk] write(): blobs supplied but ipfsApiUrl not configured");
-            }
+        if (opts.blobs && opts.blobs.size > 0 && this.config.ipfsApiUrl) {
             for (const [field, blob] of opts.blobs.entries()) {
                 const pinned = await ipfsModule.pinBlob(this.config.ipfsApiUrl, blob);
                 blobCids[field] = pinned.cid;

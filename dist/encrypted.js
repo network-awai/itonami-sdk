@@ -230,7 +230,7 @@ export async function encryptedReadStandalone(deps, opts = {}) {
         lastCursor = list.cursor;
         for (const r of list.records) {
             if (r.value.recipient === deps.selfDid) {
-                allKwRecords.push(r);
+                allKwRecords.push({ repo: senderDid, uri: r.uri, cid: r.cid, value: r.value });
             }
         }
         cursor = undefined;
@@ -239,6 +239,18 @@ export async function encryptedReadStandalone(deps, opts = {}) {
     const failed = [];
     for (const kwRecord of allKwRecords) {
         const kw = kwRecord.value;
+        // The record's own `sender` and `recordUri` are claims by whoever owns the
+        // repository it was found in. Believing them would let a declared sender
+        // send this reader to any PDS, or pass a record off as someone else's.
+        if (kw.sender !== kwRecord.repo ||
+            typeof kw.recordUri !== "string" ||
+            !kw.recordUri.startsWith(`at://${kwRecord.repo}/`)) {
+            failed.push({
+                uri: kwRecord.uri,
+                reason: "keyWrap names a sender or repository other than the one it was read from",
+            });
+            continue;
+        }
         // 2. Unwrap the symmetric key.
         let symKey;
         try {

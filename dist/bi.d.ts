@@ -59,6 +59,10 @@ export interface BIConfig {
      *   { holder, did, attestationCid, membershipTxHash, baseChainId,
      *     githubCommitSha } and returns { tokenId, txHash }.
      * Out-of-band signed by an officer multisig.
+     *
+     * `bearerToken` is required: `join()` refuses before its first
+     * transaction when the relayer is set without one, or when the URL is
+     * not https (plain http is accepted for a loopback host only).
      */
     officerRelayer?: {
         url: string;

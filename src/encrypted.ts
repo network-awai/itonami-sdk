@@ -142,7 +142,9 @@ export interface EncryptedReadOpts {
    * keys by scanning each declared sender's PDS for keyWrap records whose
    * `recipient` field matches `selfDid`. Default: [selfDid] — covers the
    * wrapToSelf-only flow (journal records). For DM-style flows the
-   * caller passes the set of known counterparties.
+   * caller passes the set of known counterparties. No other PDS is read: a
+   * keyWrap that names a different sender, or an envelope in another
+   * repository, is reported in `failed` and not fetched.
    */
   fromSenders?: string[];
 }
@@ -464,6 +466,7 @@ export async function encryptedReadStandalone<T>(
   let cursor = opts.cursor;
   let lastCursor: string | undefined;
   const allKwRecords: Array<{
+    repo: string;
     uri: string;
     cid: string;
     value: unknown;
@@ -482,7 +485,7 @@ export async function encryptedReadStandalone<T>(
     lastCursor = list.cursor;
     for (const r of list.records) {
       if ((r.value as KeyWrapLex).recipient === deps.selfDid) {
-        allKwRecords.push(r);
+        allKwRecords.push({repo: senderDid, uri: r.uri, cid: r.cid, value: r.value});
       }
     }
     cursor = undefined;
@@ -493,6 +496,20 @@ export async function encryptedReadStandalone<T>(
 
   for (const kwRecord of allKwRecords) {
     const kw = kwRecord.value as KeyWrapLex;
+    // The record's own `sender` and `recordUri` are claims by whoever owns the
+    // repository it was found in. Believing them would let a declared sender
+    // send this reader to any PDS, or pass a record off as someone else's.
+    if (
+      kw.sender !== kwRecord.repo ||
+      typeof kw.recordUri !== "string" ||
+      !kw.recordUri.startsWith(`at://${kwRecord.repo}/`)
+    ) {
+      failed.push({
+        uri: kwRecord.uri,
+        reason: "keyWrap names a sender or repository other than the one it was read from",
+      });
+      continue;
+    }
     // 2. Unwrap the symmetric key.
     let symKey: Uint8Array;
     try {

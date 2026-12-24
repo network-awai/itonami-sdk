@@ -75,6 +75,10 @@ export async function join(opts, cfg) {
     if (!opts.oathHash || !/^0x[0-9a-fA-F]{64}$/.test(opts.oathHash)) {
         throw new Error("[itonami-sdk/bi] join: oathHash must be a 0x-prefixed 32-byte hex");
     }
+    // Checked here as well as before the POST, so that a relayer the SDK will
+    // refuse does not cost the adherent an on-chain join first.
+    if (cfg.officerRelayer)
+        _relayerAuthorization(cfg.officerRelayer);
     // ─── Stage 1: Base L2 EtzhayyimMembership.join ──────────────────────
     //   Reuses the same paymaster-sponsored ERC-4337 path as pay.ts.
     //   See pay.ts `pay()` for the eventual viem wiring; here we delegate
@@ -234,6 +238,30 @@ async function _writeOathRecord(args, cfg) {
     });
     return { recordUri: created.data.uri, recordCid: created.data.cid };
 }
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+/**
+ * The Authorization header for the officer relayer, or an error. The payload
+ * links a wallet address to a DID, so it is never sent without a credential or
+ * over a connection others can read. The error never contains the token.
+ */
+function _relayerAuthorization(relayer) {
+    let url;
+    try {
+        url = new URL(relayer.url);
+    }
+    catch {
+        throw new Error("[itonami-sdk/bi] officerRelayer.url is not a valid URL");
+    }
+    if (url.protocol !== "https:" &&
+        !(url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname))) {
+        throw new Error("[itonami-sdk/bi] officerRelayer.url must be https");
+    }
+    const token = relayer.bearerToken;
+    if (typeof token !== "string" || !/^[\x21-\x7e]+$/.test(token)) {
+        throw new Error("[itonami-sdk/bi] officerRelayer.bearerToken required (printable, no spaces); nothing was sent");
+    }
+    return `Bearer ${token}`;
+}
 async function _officerRelayJoin(args) {
     // The officer relayer is an HTTPS endpoint; the SDK posts the payload
     // and the relayer signs + submits the AdherentRegistry.join tx on
@@ -249,15 +277,15 @@ async function _officerRelayJoin(args) {
         baseChainId: args.baseChainId,
         githubCommitSha: args.githubCommitSha,
     };
+    const authorization = _relayerAuthorization(args.relayer);
     const res = await fetch(args.relayer.url, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            ...(args.relayer.bearerToken
-                ? { Authorization: `Bearer ${args.relayer.bearerToken}` }
-                : {}),
+            Authorization: authorization,
         },
         body: JSON.stringify(body),
+        redirect: "error",
     });
     if (!res.ok) {
         const text = await res.text();
