@@ -73,6 +73,10 @@ pin its own dependencies:
 `kotoba-lang/ipfs` now redirects to `io-ipfs`, whose `package.json` has no
 `name` field at all.
 
+Measured again on 2026-12-25: the install stops before that. The repositories of all six
+pinned packages (`kotoba-lang/atproto-client`, `base-l2`, `checkpointer`, `ipfs`, `pqh` and
+`witness-quorum`) answer 404, so git cannot fetch the first pin.
+
 **Root `overrides` do not fix this**, and the reason is worth stating exactly,
 because it is easy to believe they do. `checkpointer`'s `prepare` script runs a
 NESTED `npm install` inside the fetched git package, and a root project's
