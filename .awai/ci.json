@@ -15,6 +15,29 @@
           "timeoutSec": 900
         }
       ]
+    },
+    {
+      "id": "fail-closed",
+      "memoryMiB": 2048,
+      "install": [
+        "for r in $(grep -o 'github.com/kotoba-lang/[a-z0-9-]*[.]git#' package.json | sed 's/.git#$//'); do echo \"$r $(curl -sS -o /dev/null -w '%{http_code}' https://$r)\"; done | tee .awai-ci/pins",
+        "if pnpm install --store-dir /awai-store/cold > .awai-ci/frozen-install.txt 2>&1; then echo 0; else echo $?; fi > .awai-ci/frozen-status; tail -n 20 .awai-ci/frozen-install.txt; rm -rf node_modules",
+        "mkdir -p .awai-ci/env && npm install --prefix .awai-ci/env --ignore-scripts --no-audit --no-fund vitest@4.1.8 typescript@5.9.3 viem@2.52.2 @atproto/api@0.13.0 @noble/hashes@1.8.0 @types/node@25.9.2 && ln -s .awai-ci/env/node_modules node_modules"
+      ],
+      "steps": [
+        {
+          "id": "closure-is-still-frozen",
+          "run": "tail -n 20 .awai-ci/frozen-install.txt; if grep -qx 0 .awai-ci/frozen-status; then echo 'pnpm install succeeded from a cold store: the README is wrong now, replace this step with a real build'; exit 1; fi; grep -qE 'ERR_PNPM_PREPARE_PACKAGE|ERR_PNPM_MISSING_PACKAGE_NAME|ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED' .awai-ci/frozen-install.txt || { cat .awai-ci/pins; grep -q 'git fetch' .awai-ci/frozen-install.txt && test -s .awai-ci/pins && ! grep -v ' 404$' .awai-ci/pins; } || { echo 'the install failed for a reason the README does not name'; exit 1; }"
+        },
+        {
+          "id": "fail-closed-tests",
+          "run": "npx vitest run test/fail-closed.test.ts"
+        },
+        {
+          "id": "dist-is-what-the-sources-build",
+          "run": "npx tsc --noCheck --outDir /tmp/dist && diff -r dist /tmp/dist"
+        }
+      ]
     }
   ]
 }
